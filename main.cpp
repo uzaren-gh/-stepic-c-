@@ -1,59 +1,69 @@
 #include <iostream>
 #include <cmath>
 #include <vector>
+#include <chrono>
+
 using namespace std;
 
-int cntr = 0;
-
-void solveNQueens(int);
-bool solveRecursive(vector<vector<int>> &board, int);
+int solveNQueens(int);
+int solveRecursive(vector<vector<int>> &board, int);
 bool isSafe(vector<vector<int>> &board, int row, int col);
 
 void printMatrix(vector<vector<int>> &board);
 
 int main()
 {
-	int n;
-	cin >> n;
-	solveNQueens(n);
 
-	cout << "cntr = " << cntr << endl;
+	for (int n = 5; n < 15; n++)
+	{
+		using clock = chrono::high_resolution_clock;
+		auto t1 = clock::now();
+		int cntr = solveNQueens(n);
+		auto t2 = clock::now();
+		auto dur = chrono::duration_cast<chrono::milliseconds>(t2 - t1);
+		cout << "for " << n << ":  " << cntr << "  " << "Elapsed: " << dur.count() << " ms\n";
+	}
+
+	// int n;
+	// cin >> n;
+	// solveNQueens(n);
+	// cout << "cntr = " << cntr << endl;
 
 	return 0;
 }
 
-void solveNQueens(int n)
+int solveNQueens(int n)
 {
 
 	vector<vector<int>> board(n, vector<int>(n, 0));
-	solveRecursive(board, 0);
-	//cout << "cntr = " << cntr << endl;
+	return solveRecursive(board, 0);
+	// cout << "cntr = " << cntr << endl;
 }
 
-bool solveRecursive(vector<vector<int>> &board, int col)
+int solveRecursive(vector<vector<int>> &board, int col)
 {
 	int n = board.size();
 
 	if (col >= n)
 	{
-		// auto snapshot = board;   // копия доски
-    	// printMatrix(snapshot);
-		//cout << "----------------------\n";	
-		cntr++;
-		return false;
+		// auto snapshot = board;
+		// printMatrix(snapshot);
+		// cout << "----------------------\n";
+		return 1;
 	}
 
+	int total = 0;
 	for (int row = 0; row < n; row++)
 	{
 		if (isSafe(board, row, col))
 		{
 			board[row][col] = 1;
-			solveRecursive(board, col + 1);
+			total += solveRecursive(board, col + 1);
 			board[row][col] = 0;
 		}
 	}
 
-	return false;
+	return total;
 }
 
 bool isSafe(vector<vector<int>> &board, int row, int col)
